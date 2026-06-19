@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduShare - Knowledge Sharing Platform</title>
+  <link rel="stylesheet" href="index.css">
+</head>
+<body class="theme-learner">
+
+  <!-- Main Navigation Header (Hidden on Login/Register screen, shown post-auth) -->
+  <header id="main-header" class="hidden">
+    <div class="container nav-wrapper">
+      <a href="#" class="logo" id="header-logo">
+        Edu<span>Share</span>
+      </a>
+      <div class="nav-links">
+        <!-- Dashboard switches, shown if user is Educator or Admin -->
+        <button id="nav-btn-learner" class="btn btn-secondary btn-sm hidden">Learning Portal</button>
+        <button id="nav-btn-educator" class="btn btn-primary btn-sm hidden">Educator Board</button>
+        <button id="nav-btn-moderator" class="btn btn-secondary btn-sm hidden">Moderation Panel</button>
+        
+        <div class="nav-user-info">
+          <span class="user-badge" id="nav-user-name">Username</span>
+        </div>
+        <button id="btn-logout" class="btn btn-secondary btn-sm">Log Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    
+    <!-- 1. AUTHENTICATION SECTION (Login & Signup) -->
+    <section id="view-auth" class="auth-container">
+      <div class="auth-header">
+        <h1 id="auth-title">Welcome to EduShare</h1>
+        <p style="font-size: 13px; color: var(--text-secondary)">Share knowledge, ask doubts, learn together</p>
+      </div>
+      
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tab-login">Login</div>
+        <div class="auth-tab" id="tab-signup">Create Account</div>
+      </div>
+
+      <!-- Login Form -->
+      <form id="form-login">
+        <div class="form-group">
+          <label for="login-username">Username</label>
+          <input type="text" id="login-username" placeholder="Enter your username" required>
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="Enter your password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Login</button>
+      </form>
+
+      <!-- Registration Form -->
+      <form id="form-signup" class="hidden">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="signup-firstname">First Name</label>
+            <input type="text" id="signup-firstname" required>
+          </div>
+          <div class="form-group">
+            <label for="signup-lastname">Last Name</label>
+            <input type="text" id="signup-lastname" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="signup-dob">Date of Birth</label>
+            <input type="date" id="signup-dob" required>
+          </div>
+          <div class="form-group">
+            <label for="signup-username">Username</label>
+            <input type="text" id="signup-username" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="signup-password">Create Password</label>
+            <input type="password" id="signup-password" required>
+          </div>
+          <div class="form-group">
+            <label for="signup-confirm-password">Confirm Password</label>
+            <input type="password" id="signup-confirm-password" required>
+          </div>
+        </div>
+
+        <!-- Phone Verification (Requires OTP) -->
+        <div class="form-group">
+          <label for="signup-mobile">Mobile Number</label>
+          <div class="input-otp-wrapper">
+            <input type="tel" id="signup-mobile" placeholder="+1234567890" required>
+            <button type="button" id="btn-send-phone-otp" class="btn btn-secondary btn-sm">Send OTP</button>
+          </div>
+          <div id="phone-otp-status" style="font-size: 11px; margin-top: 4px; color: var(--color-success);" class="hidden">OTP Sent!</div>
+        </div>
+
+        <!-- Email Verification (Requires OTP) -->
+        <div class="form-group">
+          <label for="signup-email">Email Address</label>
+          <div class="input-otp-wrapper">
+            <input type="email" id="signup-email" placeholder="you@example.com" required>
+            <button type="button" id="btn-send-email-otp" class="btn btn-secondary btn-sm">Send OTP</button>
+          </div>
+          <div id="email-otp-status" style="font-size: 11px; margin-top: 4px; color: var(--color-success);" class="hidden">OTP Sent!</div>
+        </div>
+
+        <!-- Occupation Details (Conditional) -->
+        <div class="form-group">
+          <label for="signup-occupation">Current Occupation</label>
+          <select id="signup-occupation" required>
+            <option value="">-- Select Option --</option>
+            <option value="Student">Student</option>
+            <option value="Educator">Educator</option>
+            <option value="Employee">Employee</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <!-- Conditional College Field (Student & Educator) -->
+        <div class="form-group conditional hidden" id="group-college">
+          <label for="signup-college">College / University Name</label>
+          <input type="text" id="signup-college">
+        </div>
+
+        <!-- Conditional Student Fields -->
+        <div class="form-row conditional hidden" id="group-student-fields">
+          <div class="form-group">
+            <label for="signup-year">Current Year</label>
+            <select id="signup-year">
+              <option value="1">1st Year</option>
+              <option value="2">2nd Year</option>
+              <option value="3">3rd Year</option>
+              <option value="4">4th Year</option>
+              <option value="Postgraduate">Postgraduate</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="signup-branch">Branch / Specialization</label>
+            <input type="text" id="signup-branch" placeholder="e.g. Computer Science">
+          </div>
+        </div>
+
+        <!-- Skills Known -->
+        <div class="form-group">
+          <label>Skills you know (Press Enter or use comma to add)</label>
+          <div class="tags-input-container" id="container-skills-known">
+            <input type="text" id="input-skills-known" placeholder="e.g. JavaScript, Python">
+          </div>
+        </div>
+
+        <!-- Skills to Learn -->
+        <div class="form-group">
+          <label>Skills you want to learn (Press Enter or use comma to add)</label>
+          <div class="tags-input-container" id="container-skills-learn">
+            <input type="text" id="input-skills-learn" placeholder="e.g. Machine Learning, React">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 15px;">Create Account</button>
+      </form>
+    </section>
+
+    <!-- 1.5. PORTAL SELECTOR VIEW (Shown post-login, redirects user every time) -->
+    <section id="view-portal-select" class="hidden">
+      <h2 style="text-align: center; font-family: var(--font-display); font-size: 30px; margin-bottom: 8px;">Select Your Destination</h2>
+      <p style="text-align: center; color: var(--text-secondary); margin-bottom: 40px; font-size: 14px;">Choose the workflow portal you wish to access for this session.</p>
+      
+      <div class="portal-grid">
+        <!-- Learning Portal Card -->
+        <div class="portal-select-card card-book" id="btn-select-learning">
+          <div class="portal-card-icon">📖</div>
+          <h3 class="portal-card-title">Learning Portal</h3>
+          <p class="portal-card-desc">Expand your knowledge. Study textbook course plans, interactive slides, and video lectures. Ask doubt comments and take assessments to earn certified records.</p>
+          <ul class="portal-card-list">
+            <li><span>✦</span> Courses & Video Lectures</li>
+            <li><span>✦</span> Slide Decks & Notes Docs</li>
+            <li><span>✦</span> Assessment Quizzes</li>
+            <li><span>✦</span> Achievement Certificates</li>
+          </ul>
+          <button class="btn btn-primary" style="margin-top: auto; width: 100%;">Enter Library</button>
+        </div>
+        
+        <!-- Creator Portal Card -->
+        <div class="portal-select-card card-board" id="btn-select-creator">
+          <div class="portal-card-icon">🎓</div>
+          <h3 class="portal-card-title">Creator Portal</h3>
+          <p class="portal-card-desc">Share your expertise. Formulate syllabi, upload course videos, create lecture slide structures, build tests, and track your students' learning progress.</p>
+          <ul class="portal-card-list">
+            <li><span>✦</span> Create & Manage Syllabus</li>
+            <li><span>✦</span> Upload Lectures (Video/Docs)</li>
+            <li><span>✦</span> Build Final Exam Questions</li>
+            <li><span>✦</span> Monitor Classroom Audience</li>
+          </ul>
+          <button class="btn btn-primary" style="margin-top: auto; width: 100%;">Enter Classroom</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. LEARNER DASHBOARD (Book Aesthetic) -->
+    <section id="view-learner" class="hidden">
+      <div class="learner-welcome">
+        <h1 id="learner-welcome-title">Greetings, Learner</h1>
+        <p style="color: var(--text-secondary)">Expand your intellect with books, notes, and interactive lectures.</p>
+      </div>
+
+      <!-- Skill & Educator Search Bar -->
+      <div class="search-container">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="learner-search" class="search-input" placeholder="Search by course topic, skills, or mentors...">
+      </div>
+
+      <!-- Personalized Recommendations -->
+      <div id="section-recommendations" class="hidden">
+        <h2 class="section-title">🔖 Recommended for You</h2>
+        <div class="grid-courses" id="learner-recommendations-list">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Continue Watching / View History -->
+      <div id="section-continue" class="hidden">
+        <h2 class="section-title">📖 Continue Watching</h2>
+        <div class="continue-grid" id="learner-continue-list">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Course Catalog -->
+      <div>
+        <h2 class="section-title">📚 Explore Available Courses</h2>
+        <div class="grid-courses" id="learner-course-list">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. EDUCATOR DASHBOARD (Whiteboard/Blackboard Aesthetic) -->
+    <section id="view-educator" class="hidden">
+      <div class="board-container">
+        <div class="board-header">
+          <h1 id="educator-board-title">Educator Classroom Board</h1>
+          <p style="font-family: var(--font-board); color: #a5f3fc; font-size: 14px;">Manage courses, prepare exams, and share skills</p>
+        </div>
+
+        <!-- Educator Stats Board -->
+        <div class="board-stat-grid">
+          <div class="board-stat-card">
+            <div class="board-stat-num" id="stat-courses">0</div>
+            <div class="board-stat-label">Courses Published</div>
+          </div>
+          <div class="board-stat-card">
+            <div class="board-stat-num" id="stat-chapters">0</div>
+            <div class="board-stat-label">Total Chapters</div>
+          </div>
+          <div class="board-stat-card">
+            <div class="board-stat-num" id="stat-students">0</div>
+            <div class="board-stat-label">Students Reached</div>
+          </div>
+        </div>
+
+        <!-- Video Upload & Moderation Pipeline Tracker -->
+        <div class="upload-panel">
+          <h3 class="section-title" style="margin-bottom: 12px; font-size: 18px; font-family: var(--font-board);">📊 Video Upload & Safety Pipeline</h3>
+          <p style="font-size:12px; color:#94a3b8; margin-bottom: 16px;">Monitor your uploaded materials as they proceed through Upload ➔ AI Check ➔ Admin Review ➔ Publish</p>
+          <div style="overflow-x: auto;">
+            <table class="mod-table" style="color: #fff; width: 100%;">
+              <thead>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.15);">
+                  <th style="padding: 10px 6px;">Course ID</th>
+                  <th style="padding: 10px 6px;">Chapter Content Details</th>
+                  <th style="padding: 10px 6px; width: 340px;">Pipeline Review Progress Timeline</th>
+                </tr>
+              </thead>
+              <tbody id="educator-pipeline-list">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Create New Course Panel -->
+        <div class="upload-panel">
+          <h3 class="section-title" style="margin-bottom: 15px; font-size: 18px;">✏️ Create New Course</h3>
+          <form id="form-create-course">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="course-title">Course Title</label>
+                <input type="text" id="course-title" placeholder="e.g. Introduction to ReactJS" required>
+              </div>
+              <div class="form-group">
+                <label for="course-skills">Target Skills (comma separated)</label>
+                <input type="text" id="course-skills" placeholder="e.g. React, JavaScript, Web Dev" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="course-desc">Course Description</label>
+              <textarea id="course-desc" placeholder="Write a short summary of what learners will study..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Initialize Course</button>
+          </form>
+        </div>
+
+        <!-- Add Chapter to Existing Course -->
+        <div class="upload-panel">
+          <h3 class="section-title" style="margin-bottom: 15px; font-size: 18px;">📝 Upload Chapter Content</h3>
+          <form id="form-upload-chapter">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="upload-course-select">Select Course</label>
+                <select id="upload-course-select" required>
+                  <option value="">-- Choose Course --</option>
+                  <!-- Populated dynamically with publisher's courses -->
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="upload-chapter-title">Chapter Title</label>
+                <input type="text" id="upload-chapter-title" placeholder="e.g. Chapter 1: Components and Props" required>
+              </div>
+            </div>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label for="upload-content-type">Content Type</label>
+                <select id="upload-content-type" required>
+                  <option value="video">Video Lecture</option>
+                  <option value="notes">Written Notes (Markdown)</option>
+                  <option value="ppt">Presentation Slides (PPT)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="upload-mock-file">Select Local Video/File (Real Upload Support)</label>
+                <input type="file" id="upload-mock-file" accept="video/*,.txt,.json">
+              </div>
+            </div>
+
+            <!-- Content details based on type (video link / text content) -->
+            <div class="form-group" id="content-input-text-container">
+              <label for="upload-text-content" id="upload-content-label">Video Tutorial URL (or leave blank if uploading a file)</label>
+              <textarea id="upload-text-content" style="min-height: 120px;" placeholder="e.g. https://www.w3schools.com/html/mov_bbb.mp4"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-sm">Upload Chapter</button>
+          </form>
+        </div>
+
+        <!-- Exam Builder Panel -->
+        <div class="upload-panel">
+          <h3 class="section-title" style="margin-bottom: 15px; font-size: 18px;">⚡ Course Exam Builder</h3>
+          <form id="form-build-exam">
+            <div class="form-group">
+              <label for="exam-course-select">Select Course</label>
+              <select id="exam-course-select" required>
+                <option value="">-- Choose Course --</option>
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="exam-question-text-input">Question Text</label>
+              <input type="text" id="exam-question-text-input" placeholder="e.g. What hooks is used for side-effects in functional components?" required>
+            </div>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label for="exam-opt-0">Option A</label>
+                <input type="text" id="exam-opt-0" required>
+              </div>
+              <div class="form-group">
+                <label for="exam-opt-1">Option B</label>
+                <input type="text" id="exam-opt-1" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="exam-opt-2">Option C</label>
+                <input type="text" id="exam-opt-2" required>
+              </div>
+              <div class="form-group">
+                <label for="exam-opt-3">Option D</label>
+                <input type="text" id="exam-opt-3" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="exam-correct-idx">Correct Option</label>
+              <select id="exam-correct-idx" required>
+                <option value="0">Option A</option>
+                <option value="1">Option B</option>
+                <option value="2">Option C</option>
+                <option value="3">Option D</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-sm">Add Question to Exam</button>
+          </form>
+          
+          <div id="exam-questions-preview" style="margin-top: 15px; font-size: 13px; color: var(--text-secondary);">
+            <!-- Preview of added questions -->
+          </div>
+        </div>
+
+        <!-- My Published Courses Lists -->
+        <div>
+          <h2 class="section-title">📋 Your Course Catalog</h2>
+          <div class="grid-courses" id="educator-courses-list">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. COURSE PLAYER & VIEWER (Split Screen: Sidebar navigation & Video/Doc Frame) -->
+    <section id="view-course-player" class="hidden">
+      <button id="player-btn-back" class="btn btn-secondary btn-sm" style="margin-bottom: 20px;">⬅ Back to Catalog</button>
+      
+      <div class="player-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="player-sidebar">
+          <div class="sidebar-course-title" id="player-sidebar-title">Course Title</div>
+          <ul class="chapter-list" id="player-sidebar-list">
+            <!-- Chapters generated here -->
+          </ul>
+        </aside>
+
+        <!-- Main Window -->
+        <div class="player-main">
+          <!-- Media Player Wrapper -->
+          <div class="content-viewer" id="player-content-wrapper">
+            <!-- Render video or PPT slides or Notes text -->
+            <div id="render-frame" style="width:100%; height:100%;"></div>
+          </div>
+
+          <!-- Chapter info -->
+          <div>
+            <h2 id="player-chapter-title" style="margin-bottom: 6px;">Chapter Title</h2>
+            <p id="player-chapter-desc" style="font-size: 14px; color: var(--text-secondary)">No description available.</p>
+          </div>
+
+          <!-- Doubts / Comments Forum -->
+          <div class="comments-section">
+            <h3 style="margin-bottom: 16px;">💬 Discussion & Doubts Forum</h3>
+            
+            <form id="form-comment" class="comment-form">
+              <textarea id="comment-textarea" placeholder="Type your doubt or thought here... Rules: No bad words, no spam, no unsafe links." required></textarea>
+              <button type="submit" class="btn btn-primary btn-sm">Post Question</button>
+            </form>
+
+            <div class="comments-list" id="player-comments-list">
+              <!-- Comments populated here -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. EXAM CENTRE (Final Assessment) -->
+    <section id="view-exam" class="hidden">
+      <div class="exam-card">
+        <h1 class="exam-title" id="exam-course-name">Final Course Assessment</h1>
+        <p class="exam-intro">You must score 50% or higher to receive your course completion certificate. Be careful, there's no time limit but answers are final.</p>
+        
+        <form id="form-exam-submission">
+          <div id="exam-questions-list">
+            <!-- Dynamically populated questions -->
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 20px;">Submit Assessment</button>
+          <button type="button" id="btn-cancel-exam" class="btn btn-secondary" style="width: 100%; margin-top: 10px;">Return to Course</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 6. MODERATION CONSOLE (Moderator/Admin Panel) -->
+    <section id="view-moderation" class="hidden">
+      <div class="mod-panel">
+        <h1 class="section-title">🛡️ Platform Moderation Console</h1>
+        <p style="font-size: 13px; color: var(--text-secondary)">Manage pending posts, flagged comments, and uploads that triggered safety policies.</p>
+        
+        <table class="mod-table">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Content / Details</th>
+              <th>Author</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="moderation-requests-list">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MOCK OTP VERIFICATION MODAL -->
+  <div class="modal-overlay hidden" id="modal-otp">
+    <div class="modal-content">
+      <button class="modal-close" id="modal-otp-close">&times;</button>
+      <h2 style="font-family: var(--font-display); margin-bottom: 12px;" id="otp-modal-title">Enter Verification Code</h2>
+      <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;" id="otp-modal-desc">Enter the OTP sent to complete verification.</p>
+      
+      <div id="otp-code-box" style="background: var(--bg-secondary); border: 2px dashed var(--bg-accent); padding: 12px; font-weight: 700; text-align: center; font-size: 20px; letter-spacing: 4px; border-radius: var(--radius-md); margin-bottom: 20px; font-family: monospace;">
+        CODE: 000000
+      </div>
+      
+      <div class="form-group">
+        <label for="otp-input">Verification Code</label>
+        <input type="text" id="otp-input" placeholder="e.g. 123456" maxlength="6" style="text-align: center; letter-spacing: 4px; font-size: 18px; font-family: monospace;">
+      </div>
+      
+      <button id="btn-verify-otp" class="btn btn-primary" style="width: 100%;">Verify Code</button>
+    </div>
+  </div>
+
+  <!-- CERTIFICATE OF COMPLETION MODAL -->
+  <div class="modal-overlay hidden" id="modal-certificate">
+    <div class="modal-content" style="max-width: 650px;">
+      <button class="modal-close" id="modal-cert-close">&times;</button>
+      
+      <!-- Premium Styled Certificate Frame -->
+      <div class="certificate-frame" id="certificate-print-area">
+        <div class="cert-header">Certificate of Completion</div>
+        <div class="cert-sub">EduShare Learning Academy</div>
+        
+        <p class="cert-statement">This document is proudly presented to</p>
+        <div class="cert-name" id="cert-learner-name">John Doe</div>
+        
+        <p class="cert-text">
+          for successfully finishing and passing the final examinations of the course<br>
+          <span class="cert-course" id="cert-course-title">"Mastering Modern Software Systems"</span><br>
+          with an outstanding performance, fulfilling all academic achievements.
+        </p>
+        
+        <div class="cert-meta-row">
+          <div>
+            <div class="cert-signature" id="cert-date-string">June 17, 2026</div>
+            Date Granted
+          </div>
+          <div>
+            <div class="cert-seal">PASS</div>
+            Honor Seal
+          </div>
+          <div>
+            <div class="cert-signature" style="font-family: 'Architects Daughter', cursive;">EduShare Audit</div>
+            Authorized Signatory
+          </div>
+        </div>
+      </div>
+      
+      <div style="display: flex; gap: 12px; margin-top: 20px;">
+        <button id="btn-print-certificate" class="btn btn-primary" style="flex: 1;">Print / Save Certificate</button>
+        <button id="btn-share-certificate" class="btn btn-secondary" style="flex: 1;">Share Completion</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Javascript Modules -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

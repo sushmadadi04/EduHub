@@ -1,0 +1,11 @@
+{
+  "name": "edushare",
+  "version": "1.0.0",
+  "description": "EduShare Knowledge Sharing Platform",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx http-server . -p 8000"
+  },
+  "author": "EduShare Team",
+  "license": "MIT"
+}
